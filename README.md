@@ -17,7 +17,7 @@ Pure JavaScript reading algorithms for the desktop and mobile editions of Note a
 Install the pinned Git release and bundle it into your application:
 
 ```sh
-npm install github:laginae/note-reader-core#0.4.1
+npm install github:laginae/note-reader-core#0.4.2
 ```
 
 ```js
@@ -41,6 +41,8 @@ const openingParts = splitOpeningAudioParts(chunks[0], true);
 The online limits are `[200, 400, 800]`; subsequent chunks use the final limit. These are UTF-16 code-unit limits, not a provider token budget. Apply any lower provider-specific limit in the host. The legacy default chunk schedule remains unchanged.
 
 ## Opening Audio
+
+Version 0.4.2 adds `pdfDisplayBlocks` for conservative grouping of display equations and their side numbers, plus `normalizeAudioCheckpoint` and `uniqueReadingSuffix` for host-managed resume. These are pure helpers; they neither read cached audio nor scroll a view. Optional checkpoint metadata is bounded, but is not anonymized. Hosts must verify the original audio and digest before seeking and fall back safely on a mismatch.
 
 `splitOpeningAudioParts(text, rapid = false)` returns up to three strings. It accumulates complete sentences to at least 20 non-whitespace Unicode code points, then 40 more, then returns the remainder. Punctuation counts toward the thresholds; they are targets, not hard API limits. A long sentence is kept intact.
 

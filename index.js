@@ -1,6 +1,8 @@
 'use strict';
 
 module.exports = {
+  ...require('./src/audio-checkpoint'),
+  ...require('./src/pdf-display-blocks'),
   ...require('./src/academic-preview'),
   ...require('./src/academic-speech'),
   ...require('./src/text-cleaning'),

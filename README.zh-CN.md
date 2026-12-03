@@ -1,5 +1,7 @@
 # Note Reader Core
 
+0.4.2 新增跨平台的独立公式块归组（含两行公式之间的右侧编号）、有界续听元数据校验与唯一锚点匹配。核心库不读写音频缓存、不访问网络，也不操作视图；宿主仍须核对原文摘要、音频标识和授权后才可跳转。
+
 新安装默认**日常朗读**：简表开始时读一次表头，一行中有多个数值时补读对应列名；复杂公式和长数字表仍按智能策略略过。**学术精读**保留明确的公式结构并按行读表头。**自定义**使用单项设置。宿主通过 `storedReadingPreferences(saved)` 区分新旧安装，切换预设不改写自定义值，旧设置保留原有读法。PDF 不从扁平文字猜测表头。
 
 [English](README.md) | [简体中文](README.zh-CN.md)
@@ -19,7 +21,7 @@
 安装固定 Git 版本，并将库打包到应用中：
 
 ```sh
-npm install github:laginae/note-reader-core#0.3.1
+npm install github:laginae/note-reader-core#0.4.2
 ```
 
 ```js

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2
+
+- Add pure PDF display-row grouping, including a right-aligned number between two supported, aligned equations. Keep column, spacing and prose safeguards.
+- Add bounded optional cached-audio checkpoint validation and unique-anchor suffix matching. Legacy reading positions remain valid without audio metadata.
+- Hosts still own audio identifiers, cryptographic digests, consent, storage, scrolling and playback. No new runtime dependencies or host APIs.
+
 ## 0.4.1
 
 - Share column-aware evidence for Roman-numbered chapters and lettered subsections in text PDFs, including same-size headings and centered title continuations.
