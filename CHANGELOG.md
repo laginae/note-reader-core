@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3
+
+- Speak short numeric choices as alternatives and simple parenthesized superscripts as labels in concise mode. Preserve ordinary powers and explicit math wording.
+- Share numbered display grouping, equation references, abstract and keyword separation, vector label detection and ruled table reconstruction. Keep full-table expansion out of partial reading ranges.
+- No new runtime dependencies or host permissions.
+
 ## 0.4.2
 
 - Add pure PDF display-row grouping, including a right-aligned number between two supported, aligned equations. Keep column, spacing and prose safeguards.

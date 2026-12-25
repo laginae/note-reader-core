@@ -17,7 +17,7 @@ Pure JavaScript reading algorithms for the desktop and mobile editions of Note a
 Install the pinned Git release and bundle it into your application:
 
 ```sh
-npm install github:laginae/note-reader-core#0.4.2
+npm install github:laginae/note-reader-core#0.4.3
 ```
 
 ```js
@@ -87,6 +87,8 @@ All helpers are exported from the package root. Subpath imports are also availab
 | `./academic-speech` | `academicOptions`, `academicLatex`, `mathSpeech`, `citations`, `skipTable` |
 | `./semantic-chunker` | `splitTextForSpeechChunks`, `splitOpeningAudioParts`, `createIncrementalSpeechChunker`, `parseChunkLimits` |
 | `./pdf-layout` | `extractPdfTextLayout`, `extractTextFromPdfItems` |
+| `./pdf-paper` | `separateAbstract`, `needsGraphics`, `paperChanges`, `mergePaperChanges` |
+| `./pdf-numbered-displays` | `markNumberedDisplays`, `addProseRuns` |
 | `./reading-position` | `createReadingAnchor`, `sliceTextFromReadingPosition`, `upsertReadingPosition` |
 | `./playback-queue` | `createPlaybackQueueState`, `reducePlaybackQueueState`, `getCurrentPlaybackItem` |
 | `./task-state` | `createTaskState`, `transitionTaskState`, `canTransitionTaskState` |
@@ -96,6 +98,8 @@ For progressive pages or paragraphs, call `createIncrementalSpeechChunker(limits
 `extractPdfTextLayout(items, { viewport: { width, height } })` accepts PDF.js-style text items and returns `{ text, lines, pageWidth, pageHeight, twoColumn }`. It does not open PDF files, perform OCR, render highlights, identify all footnotes, or write bookmarks. Complex layouts still require host-specific handling.
 
 ## Compatibility and Boundaries
+
+[0.4.3](RELEASE-0.4.3.md) adds concise speech for short lists of numeric choices and parenthesized superscript labels. The PDF helpers consume caller-supplied text items and drawing operations. Use `needsGraphics(layout)` before requesting drawing data. The numbered-display helpers annotate temporary analysis rows and speech runs, not the original PDF.
 
 The 0.3.0 release updates the opt-in academic pronunciation contract: short indices are concise, omission notices use "Formula." / "公式。", and modern bounded function/interval rules are shared by both plugins. Existing exports, the default nonacademic `sanitizeTextForSpeech(text)` behavior and legacy chunk schedules remain available. Releasing this library does not update plugins pinned to an older tag. The pure math helper modules have matching subpath exports for thin host adapters; the shared public regression corpus is available at `./test/math-golden-fixtures`.
 
