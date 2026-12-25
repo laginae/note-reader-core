@@ -224,17 +224,23 @@ function paperChanges(layout, items, list, ops, settings) {
 function mergePaperChanges(layout, paper, changes, range) {
   if (!paper?.size) return changes;
   const included = new Map(), replacements = new Map();
-  const counts = new Map(), covered = new Map();
+  const counts = new Map(), covered = new Map(), first = new Map(), ambiguous = new Set();
   for (const line of layout.lines) counts.set(line.text,(counts.get(line.text)||0)+1);
-  for (const line of paper.keys()) covered.set(line.text,(covered.get(line.text)||0)+1);
-  // The host also matches whole lines by text. A repeated row could otherwise
-  // replace an unrelated paragraph or silently remove part of a table.
   for (const [line,mark] of paper) {
-    if (mark.kind === 'table' && counts.get(line.text) !== 1) included.set(mark.source,false);
+    covered.set(line.text,(covered.get(line.text)||0)+1);
+    const prior = first.get(line.text);
+    if (!prior) first.set(line.text,mark);
+    else if (prior.kind !== mark.kind || prior.source !== mark.source || prior.text !== mark.text) ambiguous.add(line.text);
+  }
+  // Text-based replacement is safe when every occurrence has the same outcome
+  // inside the same region, e.g. repeated values in a skipped numeric table.
+  for (const [line,mark] of paper) {
+    if (counts.get(line.text) !== covered.get(line.text)) ambiguous.add(line.text);
+    if (mark.kind === 'table' && ambiguous.has(line.text)) included.set(mark.source,false);
   }
   const key = r => r.y+':'+r.xMin;
   for (const [line, mark] of paper) {
-    if (counts.get(line.text) > covered.get(line.text)) continue;
+    if (ambiguous.has(line.text)) continue;
     if (mark.kind === 'table') {
       if (!included.has(mark.source)) included.set(mark.source, ('\n'+range+'\n').includes('\n'+mark.source+'\n'));
       if (!included.get(mark.source)) continue;

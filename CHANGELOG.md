@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4
+
+- Apply identical replacements to repeated lines inside the same PDF table. Preserve ambiguous rows if matching prose occurs outside the table or the intended replacements differ.
+
 ## 0.4.3
 
 - Speak short numeric choices as alternatives and simple parenthesized superscripts as labels in concise mode. Preserve ordinary powers and explicit math wording.

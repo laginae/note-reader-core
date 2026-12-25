@@ -38,3 +38,15 @@ test('drawing labels shared with prose are retained and explicit references stay
   addProseRuns({text:'See the index (optional).'},normal);
   assert.deepEqual(normal,[]);
 });
+
+test('repeated values may be suppressed together, never applied to a partial range or conflicting row', () => {
+  const lines=['Shade','Blue','Blue'].map((text,i)=>({text,xMin:25,y:200-12*i}));
+  const source=lines.map(l=>l.text).join('\n');
+  const marks=new Map(lines.map(line=>[line,{kind:'table',text:'',source}]));
+  const merge=(rows,range)=>mergePaperChanges({lines:rows},marks,[],range);
+  assert.equal(merge(lines,source).length,3);
+  assert.equal(merge(lines,'Blue\nBlue').length,0);
+  assert.equal(merge([...lines,{text:'Blue',xMin:20,y:50}],source).length,0);
+  marks.get(lines.at(-1)).text='Row 2. Blue';
+  assert.equal(merge(lines,source).length,0);
+});

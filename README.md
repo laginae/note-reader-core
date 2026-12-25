@@ -17,7 +17,7 @@ Pure JavaScript reading algorithms for the desktop and mobile editions of Note a
 Install the pinned Git release and bundle it into your application:
 
 ```sh
-npm install github:laginae/note-reader-core#0.4.3
+npm install github:laginae/note-reader-core#0.4.4
 ```
 
 ```js
@@ -98,6 +98,8 @@ For progressive pages or paragraphs, call `createIncrementalSpeechChunker(limits
 `extractPdfTextLayout(items, { viewport: { width, height } })` accepts PDF.js-style text items and returns `{ text, lines, pageWidth, pageHeight, twoColumn }`. It does not open PDF files, perform OCR, render highlights, identify all footnotes, or write bookmarks. Complex layouts still require host-specific handling.
 
 ## Compatibility and Boundaries
+
+[0.4.4](RELEASE-0.4.4.md) preserves consistent handling of repeated values inside a table while protecting identical lines in nearby prose.
 
 [0.4.3](RELEASE-0.4.3.md) adds concise speech for short lists of numeric choices and parenthesized superscript labels. The PDF helpers consume caller-supplied text items and drawing operations. Use `needsGraphics(layout)` before requesting drawing data. The numbered-display helpers annotate temporary analysis rows and speech runs, not the original PDF.
 
