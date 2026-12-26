@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- Share sentence offsets, protect Unicode pairs, and keep expanded pronunciation terms atomic.
+- Hold the cue during practice gaps. Separate selection replay state from the cache-only guard.
+
 ## 0.5.0
 
 - Add opt-in practice controls: sentence splitting, finite or continuous replay, interruptible gaps and a cache check before repeating selections. No speech service or storage access.

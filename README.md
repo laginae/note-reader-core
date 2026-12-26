@@ -1,5 +1,7 @@
 # Note Reader Core
 
+[0.6.0](RELEASE-0.6.0.md) aligns sentence offsets for reading and practice. Use the optional `/pronunciation` export to fit expanded terms to speech limits without losing their source.
+
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 Pure JavaScript reading algorithms for the desktop and mobile editions of Note and PDF Voice Reader. This is a developer library, not an installable Obsidian plugin or a speech service.

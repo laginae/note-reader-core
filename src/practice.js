@@ -3,23 +3,9 @@
 const MODES = ['off', 'loop', '2', '3', '5', 'selection'];
 const GAPS = ['0', '1', '2', '3', 'match'];
 
-// Keep decimal points, initials and common titles with the sentence they belong to.
+const { sentenceRanges } = require('./semantic-chunker');
 function practiceSentences(text) {
-  const value = String(text || '');
-  const segments = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
-    ? new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(value)
-    : Array.from(value.matchAll(/[\s\S]+?(?:[。！？!?]+["'\u2019\u201d\u300d\u300f\uff09]*|\.(?=\s)|\n|$)/g), m => ({ segment:m[0] }));
-  const result = [];
-  let pending = '';
-  for (const { segment } of segments) {
-    pending += segment;
-    const part = pending.trim();
-    if (!part || /(?:\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|vs|Fig|Eq|Sec|Vol|No|e\.g|i\.e)|\b[A-Z](?:\.[A-Z])*)\.$/i.test(part)) continue;
-    result.push(part);
-    pending = '';
-  }
-  if (pending.trim()) result.push(pending.trim());
-  return result;
+  return sentenceRanges(text).map(({start,end})=>text.slice(start,end).trim());
 }
 
 // One instance per reading. The only retained selection data is a duration
@@ -30,16 +16,20 @@ class Practice {
     this.mode = 'off';
     this.pass = 1;
     this.selectionMs = 0;
+    this.selectionPass = 1;
+    this.cacheOnly = false;
     this.configure(options);
   }
   get sentences() { return this.mode !== 'off' && this.mode !== 'selection'; }
-  get replayingSelection() { return this.selectionPass > 1; }
+  get replayingSelection() { return this.mode === 'selection' && this.selectionPass > 1; }
   get waiting() { return !!this.delay; }
   configure({ mode, gap }) {
     this.gap = GAPS.includes(String(gap)) ? String(gap) : '1';
     const next = MODES.includes(String(mode)) && (String(mode) !== 'selection' || this.selection) ? String(mode) : 'off';
     if (next === this.mode) return;
     this.mode = next;
+    this.selectionPass = 1;
+    this.selectionMs = 0;
     this.pass = 1;
     this.interrupt();
     this.binding?.change();
@@ -51,6 +41,11 @@ class Practice {
       : Number(this.gap) * 1000;
   }
   interrupt() { this.delay?.finish(false); }
+  skipGap() {
+    if (!this.delay || this.delay.paused) return false;
+    this.delay.finish(true);
+    return true;
+  }
   pause(value) {
     const d = this.delay;
     if (!d || d.paused === value) return;
@@ -86,7 +81,9 @@ class Practice {
     update();
     if (!await gap || this.mode !== 'selection') return false;
     if (!ready()) { onMissing(); return false; }
-    this.selectionPass = (this.selectionPass || 1) + 1;
+    // Once replay begins, even switching modes must not silently buy missing audio.
+    this.cacheOnly = true;
+    this.selectionPass++;
     this.selectionMs = 0;
     return true;
   }
@@ -159,6 +156,12 @@ function bindPracticeAudio(practice, audio, { cues, current, play, complete, fai
   practice.pass = 1;
   const binding = practice.binding = {
     get holding() { return holding; },
+    get heldCue() { return holding && spans ? spans[cursor] : null; },
+    adjacent(delta) {
+      if (!live() || !spans) return null;
+      const at = holding ? cursor : spans.findIndex(c => audio.currentTime < c.until);
+      return at < 0 ? null : spans[at + delta] || null;
+    },
     get hasCues() { return !!spans; },
     change() { if (!holding) { locate(); schedule(); } },
     seek() {
