@@ -1,5 +1,7 @@
 # Note Reader Core
 
+[0.5.0](RELEASE-0.5.0.md) 新增可选跟读功能，支持按句拆分、循环播放、跟读间隔和选区缓存检查。默认关闭，不调用语音服务。
+
 [0.4.4](RELEASE-0.4.4.md) 区分表格内部的重复值和表格外的同名文字，避免跳过长数字表时误伤正文。
 
 [0.4.3](RELEASE-0.4.3.md) 改善简洁模式下的数字取值列表和带括号上标读法。新增共享 PDF 工具，供两端识别编号公式、分栏摘要、矢量图内文字和有明确列边界的表格。宿主可先用 `needsGraphics(layout)` 判断是否需要绘图信息。公式识别标记只写入临时分析记录，不修改 PDF。
@@ -25,7 +27,7 @@
 安装固定 Git 版本，并将库打包到应用中：
 
 ```sh
-npm install github:laginae/note-reader-core#0.4.4
+npm install github:laginae/note-reader-core#0.5.0
 ```
 
 ```js
@@ -93,6 +95,7 @@ const openingParts = splitOpeningAudioParts(chunks[0], true);
 | `./pdf-layout` | `extractPdfTextLayout`、`extractTextFromPdfItems` |
 | `./reading-position` | `createReadingAnchor`、`sliceTextFromReadingPosition`、`upsertReadingPosition` |
 | `./playback-queue` | `createPlaybackQueueState`、`reducePlaybackQueueState`、`getCurrentPlaybackItem` |
+| `./practice` | `Practice`、`practiceSentences`、`bindPracticeAudio` |
 | `./task-state` | `createTaskState`、`transitionTaskState`、`canTransitionTaskState` |
 
 渐进式处理页面或段落时，调用 `createIncrementalSpeechChunker(limits, { detailed: true })`，随后 `push(text, metadata)`，最后 `finish()`。输出为 `{ text, metadata }`，元数据来自该段起点。`push` 接收完整文本块并插入段落分隔，不是用于逐 token 网络流拼接的解码器。

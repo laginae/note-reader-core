@@ -13,4 +13,5 @@ module.exports = {
   ...require('./src/reading-position'),
   ...require('./src/task-state'),
   ...require('./src/playback-queue'),
+  ...require('./src/practice'),
 };

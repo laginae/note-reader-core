@@ -7,6 +7,7 @@ Pure JavaScript reading algorithms for the desktop and mobile editions of Note a
 ## Highlights
 
 - Progressive logical chunks, with separate sentence-aware opening audio parts for faster first playback.
+- [Optional shadowing](RELEASE-0.5.0.md): sentence units, timed gaps, repeat counts and selection replay guarded by the host's audio cache.
 - Opt-in academic reading: concise formulas, grouped citations, and configurable omission of complex formulas and long numeric tables.
 - Coordinate-aware PDF reading order, including mixed full-width and two-column layouts.
 - Bounded reading-position anchors and immutable playback/task state helpers.
@@ -17,7 +18,7 @@ Pure JavaScript reading algorithms for the desktop and mobile editions of Note a
 Install the pinned Git release and bundle it into your application:
 
 ```sh
-npm install github:laginae/note-reader-core#0.4.4
+npm install github:laginae/note-reader-core#0.5.0
 ```
 
 ```js
@@ -91,6 +92,7 @@ All helpers are exported from the package root. Subpath imports are also availab
 | `./pdf-numbered-displays` | `markNumberedDisplays`, `addProseRuns` |
 | `./reading-position` | `createReadingAnchor`, `sliceTextFromReadingPosition`, `upsertReadingPosition` |
 | `./playback-queue` | `createPlaybackQueueState`, `reducePlaybackQueueState`, `getCurrentPlaybackItem` |
+| `./practice` | `Practice`, `practiceSentences`, `bindPracticeAudio` |
 | `./task-state` | `createTaskState`, `transitionTaskState`, `canTransitionTaskState` |
 
 For progressive pages or paragraphs, call `createIncrementalSpeechChunker(limits, { detailed: true })`, then `push(text, metadata)` and finally `finish()`. Each output is `{ text, metadata }`, carrying the metadata at the beginning of that chunk. `push` accepts complete text blocks and inserts paragraph boundaries; it is not a transport-token stream decoder.

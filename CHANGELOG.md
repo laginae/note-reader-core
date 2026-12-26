@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+- Add opt-in practice controls: sentence splitting, finite or continuous replay, interruptible gaps and a cache check before repeating selections. No speech service or storage access.
+
 ## 0.4.4
 
 - Apply identical replacements to repeated lines inside the same PDF table. Preserve ambiguous rows if matching prose occurs outside the table or the intended replacements differ.
