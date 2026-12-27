@@ -1,4 +1,12 @@
-# Note Reader Core
+<img src="docs/images/cozy-cat.png" alt="CozyCat" width="80" align="right">
+
+# CozyCat Reading Core
+
+为 CozyCat Read Aloud 各端提供分段、公式朗读、PDF 排序和跟读等通用算法。它是纯 JavaScript 开发库，不是可直接安装的插件或语音服务。
+
+[English](README.md) | 简体中文
+
+作者：**CozyCat Contributors** · 原名 **Note Reader Core**，包名仍为 `@laginae/note-reader-core`。
 
 [0.6.0](RELEASE-0.6.0.md) 统一跟读与高亮的句子边界，修复跨段字符、跟读间隔和选区循环状态。新增独立的 `/pronunciation` 导出，按读音长度分段并保留原文。
 
@@ -11,10 +19,6 @@
 0.4.2 新增跨平台的独立公式块归组（含两行公式之间的右侧编号）、有界续听元数据校验与唯一锚点匹配。核心库不读写音频缓存、不访问网络，也不操作视图；宿主仍须核对原文摘要、音频标识和授权后才可跳转。
 
 新安装默认**日常朗读**：简表开始时读一次表头，一行中有多个数值时补读对应列名；复杂公式和长数字表仍按智能策略略过。**学术精读**保留明确的公式结构并按行读表头。**自定义**使用单项设置。宿主通过 `storedReadingPreferences(saved)` 区分新旧安装，切换预设不改写自定义值，旧设置保留原有读法。PDF 不从扁平文字猜测表头。
-
-[English](README.md) | [简体中文](README.zh-CN.md)
-
-供桌面版和移动版 Note Reader 共用的纯 JavaScript 朗读算法库。这是开发者组件，不是可以直接安装的 Obsidian 插件，也不是语音服务。
 
 ## 亮点
 
@@ -122,10 +126,9 @@ npm pack --dry-run
 
 测试覆盖旧 API 回归、合成学术示例、起读分段完整性、无 `Intl.Segmenter` 时的降级，并在没有 Node/浏览器宿主全局对象的 VM 中加载全部公开入口。边界检查会拒绝外部运行时依赖和宿主 API 引用。这些检查不是完整安全证明，也不等于 Android/iOS 音频真机验证；真机播放验证由消费此库的插件完成。
 
-## 相关仓库
+## CozyCat 系列
 
-- [桌面插件](https://github.com/laginae/note-reader-cosyvoice)
-- [移动插件](https://github.com/laginae/note-reader-mobile)
+[Obsidian 桌面版](https://github.com/laginae/note-reader-cosyvoice) · [Obsidian 移动版](https://github.com/laginae/note-reader-mobile) · [网页版](https://laginae.github.io/cozy-read-aloud-web/) · [油猴脚本](https://github.com/laginae/cozy-read-aloud-userscript) · [Qoder / VS Code](https://github.com/laginae/markdown-section-reader)
 
 ## 许可证
 

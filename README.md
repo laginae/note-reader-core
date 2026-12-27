@@ -1,10 +1,14 @@
-# Note Reader Core
+<img src="docs/images/cozy-cat.png" alt="CozyCat" width="80" align="right">
+
+# CozyCat Reading Core
+
+Shared JavaScript algorithms for CozyCat Read Aloud: text segmentation, spoken math, PDF reading order and shadowing. This is a developer library, not an installable reader or a speech service.
+
+English | [简体中文](README.zh-CN.md)
+
+By **CozyCat Contributors** · formerly **Note Reader Core**. The package name stays `@laginae/note-reader-core`.
 
 [0.6.0](RELEASE-0.6.0.md) aligns sentence offsets for reading and practice. Use the optional `/pronunciation` export to fit expanded terms to speech limits without losing their source.
-
-[English](README.md) | [简体中文](README.zh-CN.md)
-
-Pure JavaScript reading algorithms for the desktop and mobile editions of Note and PDF Voice Reader. This is a developer library, not an installable Obsidian plugin or a speech service.
 
 ## Highlights
 
@@ -123,10 +127,9 @@ npm pack --dry-run
 
 Tests include legacy regression coverage, synthetic academic examples, lossless opening subdivision, no-`Intl.Segmenter` fallback, and loading every public export in a VM without Node/browser host globals. The boundary check rejects external runtime modules and host API references. These checks are guardrails, not a security proof or Android/iOS audio validation; device playback belongs to the consuming plugin.
 
-## Repositories
+## More from CozyCat
 
-- [Desktop plugin](https://github.com/laginae/note-reader-cosyvoice)
-- [Mobile plugin](https://github.com/laginae/note-reader-mobile)
+[Obsidian desktop](https://github.com/laginae/note-reader-cosyvoice) · [Obsidian mobile](https://github.com/laginae/note-reader-mobile) · [Web app](https://laginae.github.io/cozy-read-aloud-web/) · [Userscript](https://github.com/laginae/cozy-read-aloud-userscript) · [Qoder / VS Code](https://github.com/laginae/markdown-section-reader)
 
 ## License
 
