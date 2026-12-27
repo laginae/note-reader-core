@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+
+- Add natural prose punctuation, explicit omission and original punctuation options, with bilingual preview input.
+- Add a validated speech catalog parser and endpoint selection policies. Network access remains a host responsibility.
+
 ## 0.6.0
 
 - Share sentence offsets, protect Unicode pairs, and keep expanded pronunciation terms atomic.

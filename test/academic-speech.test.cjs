@@ -72,6 +72,7 @@ test('legacy default cleanup is unchanged; the academic entry point explicitly o
 
 test('academic options project only public algorithm settings', () => {
   assert.deepEqual(academicOptions({ apiKey: 'synthetic-placeholder', filePath: 'sample.md' }), academicOptions());
-  assert.equal(Object.keys(academicOptions()).length, 9);
+  assert.equal(Object.keys(academicOptions()).length, 10);
+  assert.equal(academicOptions({proseBrackets:'invalid'}).proseBrackets,'natural');
   assert.equal(academicOptions({ academicMathMode: 'invalid' }).academicMathMode, 'smart');
 });
