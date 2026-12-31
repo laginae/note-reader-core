@@ -8,6 +8,8 @@
 
 作者：**CozyCat Contributors** · 原名 **Note Reader Core**，包名仍为 `@laginae/note-reader-core`。
 
+[0.8.0](RELEASE-0.8.0.md) 统一 Markdown 可见内容与目录定位，改进 PDF、公式和睡眠定时。
+
 [0.6.0](RELEASE-0.6.0.md) 统一跟读与高亮的句子边界，修复跨段字符、跟读间隔和选区循环状态。新增独立的 `/pronunciation` 导出，按读音长度分段并保留原文。
 
 [0.5.0](RELEASE-0.5.0.md) 新增可选跟读功能，支持按句拆分、循环播放、跟读间隔和选区缓存检查。默认关闭，不调用语音服务。
@@ -33,7 +35,7 @@
 安装固定 Git 版本，并将库打包到应用中：
 
 ```sh
-npm install github:laginae/note-reader-core#0.5.0
+npm install github:laginae/note-reader-core#0.8.0
 ```
 
 ```js
@@ -95,7 +97,9 @@ const openingParts = splitOpeningAudioParts(chunks[0], true);
 
 | 子路径 | 主要函数 |
 | --- | --- |
-| `./text-cleaning` | `sanitizeTextForSpeech`、`sanitizeAcademicTextForSpeech`、`sanitizeLatexForSpeech`、`normalizeSpeed` |
+| `./text-cleaning` | `sanitizeTextForSpeech`、`sanitizeAcademicTextForSpeech`、`sanitizeExtractedTextForSpeech`、`sanitizeLatexForSpeech`、`normalizeSpeed` |
+| `./markdown-syntax` | `maskMarkdownNonSpeech`, `maskMarkdownRange`, `cleanMarkdownPresentation` |
+| `./sleep-timer` | `SleepTimer`, `chapterEnd` |
 | `./academic-speech` | `academicOptions`、`academicLatex`、`mathSpeech`、`citations`、`skipTable` |
 | `./semantic-chunker` | `splitTextForSpeechChunks`、`splitOpeningAudioParts`、`createIncrementalSpeechChunker`、`parseChunkLimits` |
 | `./pdf-layout` | `extractPdfTextLayout`、`extractTextFromPdfItems` |

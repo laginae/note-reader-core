@@ -10,6 +10,29 @@ const ops = {constructPath:1, moveTo:2, lineTo:3};
 const rules = [350,320,250].flatMap(y=>[15,125].map(x=>[[2,3],[x,y,x+110,y]]));
 const list = {fnArray:rules.map(()=>1),argsArray:rules};
 
+test('flipped, full-width booktabs rules require complete aligned rows',()=>{
+  const layout=extractPdfTextLayout(items,{viewport:{width:400,height:600}});
+  const codes={...ops,transform:12,fill:22,rectangle:19};
+  const drawing={fnArray:[12,1,1,1,22],argsArray:[[1,0,0,-1,15,400],
+    [20,[Float32Array.of(0,0,50,1,220,50)]],
+    [22,[Float32Array.of(0,0,80,1,220,80,1,220,79,1,0,79,4)]],
+    [[19],[0,150,220,-.5]],null]};
+  const changes=paperChanges(layout,items,drawing,codes,{academicTableRepeatHeaders:false});
+  assert.match([...changes.values()].map(m=>m.text).join(' '),/Row 2\. Lake; 53/);
+  const partial=items.slice(0,-1);
+  assert.equal(paperChanges(extractPdfTextLayout(partial),partial,drawing,codes,{}).size,0);
+  assert.deepEqual(mergePaperChanges(layout,changes,[],layout.text.slice(-10)),[]);
+});
+
+test('flipped segmented rules preserve endpoints and ignore skewed geometry',()=>{
+  const flipped={fnArray:[12,...list.fnArray],argsArray:[[1,0,0,-1,0,400],
+    ...rules.map(([codes,[x,y,end]])=>[codes,[end,400-y,x,400-y]])]};
+  const layout=extractPdfTextLayout(items);
+  assert.ok(paperChanges(layout,items,flipped,{...ops,transform:12},{}).size);
+  flipped.argsArray[0][2]=.2;
+  assert.equal(paperChanges(layout,items,flipped,{...ops,transform:12},{}).size,0);
+});
+
 test('only a complete, unambiguous table becomes speech rows', () => {
   const layout=extractPdfTextLayout(items,{viewport:{width:400,height:600}});
   const changes=paperChanges(layout,items,list,ops,{academicTableRepeatHeaders:false});

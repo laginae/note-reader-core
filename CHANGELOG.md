@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0
+
+- Share Markdown visibility and selection masking, including note properties, code blocks and comments.
+- Correct fraction order, arrows and plain-text comparisons. Preserve currency and escaped dollar signs.
+- Unify PDF mathematical speech, bar geometry, table evidence and heading recognition across Obsidian hosts.
+- Support HTML history, provider-specific cache keys, voice IDs and XML character filtering without host APIs.
+- Keep extracted PDF, HTML and OCR text separate from Markdown visibility rules. Use sentence context for mixed-language math and suppress Markdown footnote markers.
+- Share sleep scheduling, playback gain estimation, media control ownership and localized command registration.
+- Preserve numeric meaning in Realtime transcript checks, including decimal separators and unambiguous English readings.
+- Recognize packed PDF paths with curves and tolerate redundant graphics restores.
+
 ## 0.7.0
 
 - Add natural prose punctuation, explicit omission and original punctuation options, with bilingual preview input.

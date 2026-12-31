@@ -1,10 +1,24 @@
 const assert = require('assert');
 const {
   createIncrementalSpeechChunker,
+  academicLatex,
+  sanitizeAcademicTextForSpeech,
+  sanitizeLatexForSpeech,
   sanitizeTextForSpeech,
   splitTextForSpeechChunks,
   normalizeSpeed,
 } = require('../index');
+
+for (const fn of [sanitizeTextForSpeech, sanitizeAcademicTextForSpeech, sanitizeLatexForSpeech, academicLatex]) {
+  const spoken = fn('Literal \\$ and \\$5, range $10 to $20, then $2+3$ and $x+1$.');
+  assert.strictEqual(spoken.replace(/\s+/g, ' ').replace(/ \./g, '.'),
+    'Literal $ and $5, range $10 to $20, then 2 plus 3 and x plus 1.');
+  assert.strictEqual(fn('Costs $10.50-$20.75 and \\$30.'), 'Costs $10.50-$20.75 and $30.');
+}
+for (const fn of [sanitizeTextForSpeech, sanitizeAcademicTextForSpeech]) {
+  assert.strictEqual(fn('Pay $10 to $20. %% OMIT %% Next $x+1$.'), 'Pay $10 to $20. Next x plus 1.');
+  assert.strictEqual(fn('Use \\$x\\$ literally. <!-- OMIT --> End.'), 'Use $x$ literally. End.');
+}
 
 assert.strictEqual(
   sanitizeTextForSpeech('---\ntitle: A\n---\n# Heading\nText with [link](https://x.test) and `code`.'),
@@ -38,7 +52,7 @@ assert.strictEqual(
 
 assert.strictEqual(
   sanitizeTextForSpeech('短公式 $a_b$ 和 $\\frac{a}{b}$ 中文读。', { mathReadingLanguage: 'chinese' }),
-  '短公式 a 下标 b 和 a 分之 b 中文读。'
+  '短公式 a 下标 b 和 b 分之 a 中文读。'
 );
 
 assert.strictEqual(

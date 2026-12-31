@@ -8,6 +8,8 @@ English | [简体中文](README.zh-CN.md)
 
 By **CozyCat Contributors** · formerly **Note Reader Core**. The package name stays `@laginae/note-reader-core`.
 
+[0.8.0](RELEASE-0.8.0.md) aligns Markdown visibility with chapter navigation and improves PDF reading, spoken math and sleep timers.
+
 [0.6.0](RELEASE-0.6.0.md) aligns sentence offsets for reading and practice. Use the optional `/pronunciation` export to fit expanded terms to speech limits without losing their source.
 
 ## Highlights
@@ -24,7 +26,7 @@ By **CozyCat Contributors** · formerly **Note Reader Core**. The package name s
 Install the pinned Git release and bundle it into your application:
 
 ```sh
-npm install github:laginae/note-reader-core#0.5.0
+npm install github:laginae/note-reader-core#0.8.0
 ```
 
 ```js
@@ -90,7 +92,9 @@ All helpers are exported from the package root. Subpath imports are also availab
 
 | Subpath | Main helpers |
 | --- | --- |
-| `./text-cleaning` | `sanitizeTextForSpeech`, `sanitizeAcademicTextForSpeech`, `sanitizeLatexForSpeech`, `normalizeSpeed` |
+| `./text-cleaning` | `sanitizeTextForSpeech`, `sanitizeAcademicTextForSpeech`, `sanitizeExtractedTextForSpeech`, `sanitizeLatexForSpeech`, `normalizeSpeed` |
+| `./markdown-syntax` | `maskMarkdownNonSpeech`, `maskMarkdownRange`, `cleanMarkdownPresentation` |
+| `./sleep-timer` | `SleepTimer`, `chapterEnd` |
 | `./academic-speech` | `academicOptions`, `academicLatex`, `mathSpeech`, `citations`, `skipTable` |
 | `./semantic-chunker` | `splitTextForSpeechChunks`, `splitOpeningAudioParts`, `createIncrementalSpeechChunker`, `parseChunkLimits` |
 | `./pdf-layout` | `extractPdfTextLayout`, `extractTextFromPdfItems` |

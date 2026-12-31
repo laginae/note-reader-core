@@ -9,7 +9,8 @@ const { checkSource, checkMobileBoundary } = require('../scripts/check-mobile-bo
 const root = path.resolve(__dirname, '..');
 
 test('runtime source has no external modules, host APIs or runtime dependencies', () => {
-  assert.equal(checkMobileBoundary(), 25);
+  const files = fs.readdirSync(path.join(root, 'src')).filter(file => file.endsWith('.js'));
+  assert.equal(checkMobileBoundary(), 1 + files.length);
   for (const source of [
     "require('node:fs')", "require('child_process')", "require('electron')", "require('stream')",
     "require(name)", "require('../outside')", "fetch('https://example.test')", 'window.speechSynthesis',
