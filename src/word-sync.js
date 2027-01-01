@@ -42,18 +42,18 @@ function wordProjector(source, spoken) {
   return (index, length) => {
     if (!Number.isInteger(index) || index < 0 || index >= spoken.length) return null;
     const start = offsets[index];
-    if (length == null || length === 0) {
+    if (length != null && (!Number.isInteger(length) || length < 0)) return null;
+    if (length == null || length === 0 || length > spoken.length - index) {
       const t = tokenAt(start);
       return offsets[index+1] > start && t?.start === start ? t : null;
     }
-    if (!Number.isInteger(length) || length < 0 || index + length > spoken.length) return null;
     let end = offsets[index + length];
     while (end > start && /\s/.test(source[end-1])) end--;
     const part = source.slice(start, end);
     if (!lexical.test(part) || /\s/u.test(part) || /[\uD800-\uDFFF]/u.test(part)) return null;
     if (/^\p{Script=Han}+$/u.test(part)) {
       const token = tokenAt(start);
-      if (token && end <= token.end) return token;
+      if (token && token.start === start && end <= token.end) return token;
     }
     return {start, end};
   };
@@ -77,8 +77,11 @@ function buildWordCues(text, spoken, words, duration) {
       continue;
     }
     const prev = cues[cues.length-1];
-    if (prev && prev.start === range.start && prev.end === range.end) continue;
-    if (prev && prev.end > range.start) return [];
+    if (prev && range.start >= prev.start && range.end <= prev.end) continue;
+    if (prev && prev.end > range.start) {
+      if (range.start <= prev.start) return [];
+      prev.end = range.start;
+    }
     if (prev) prev.until = time;
     cues.push({ ...range, time, until:duration });
   }
@@ -101,16 +104,18 @@ function boundaryTracker(source, spoken, offset = 0) {
   const project = wordProjector(source, spoken);
   if (!project || !Number.isInteger(offset) || offset < 0) return () => null;
   const sentences = sentenceRanges(source);
-  let last = -1, index = 0;
+  let last = -1, index = 0, active = null;
   const shift = r => ({ start:r.start + offset, end:r.end + offset });
   return event => {
     if (event?.name !== 'word' || event.charIndex <= last) return null;
-    const word = project(event.charIndex, event.charLength);
+    let word = project(event.charIndex, event.charLength);
     if (!word) return null;
     last = event.charIndex;
+    if (active && word.start >= active.start && word.end <= active.end) word = active;
     while (index < sentences.length && sentences[index].end <= word.start) index++;
     const sentence = sentences[index];
     if (!sentence || sentence.start > word.start || sentence.end < word.end) return null;
+    active = word;
     return { word:shift(word), sentence:shift(sentence) };
   };
 }
@@ -140,21 +145,63 @@ function compactSpan(text, cue) {
 
 const maps = new WeakMap();
 
+// A mask replaces hidden characters with whitespace, never shifts offsets.
+// Split editor decorations as well: a sentence can surround a private comment.
+function visibleParts(block, range) {
+  if (!block.maskedText) return [range];
+  const out = [];
+  let start = -1, last;
+  for (let pos = range.from; pos < range.to; pos++) {
+    const i = pos - block.from;
+    if (block.text[i] !== block.maskedText[i]) {
+      if (start >= 0) out.push({from:start,to:last+1});
+      start = -1;
+    } else if (!/\s/.test(block.text[i])) {
+      if (start < 0) start = pos;
+      last = pos;
+    }
+  }
+  if (start >= 0) out.push({from:start,to:last+1});
+  return out;
+}
+
+// Resolve a selection in a repeated paragraph only if the whole rendered
+// section agrees with the source. Do not guess from a single matching word.
+function sectionOffset(raw, rendered, blockFrom, blockSpeech) {
+  if (!Number.isInteger(blockFrom) || blockFrom < 0 || blockFrom >= raw.length || !blockSpeech) return;
+  const map = literalMap(raw, rendered);
+  if (!map) return;
+  let lo = 0, hi = rendered.length;
+  while (lo < hi) {
+    const middle = (lo+hi) >>> 1;
+    if (map(middle,middle+1).from < blockFrom) lo = middle+1;
+    else hi = middle;
+  }
+  if (rendered.startsWith(blockSpeech,lo)) return lo;
+}
+
 // The caller supplies the offset of the block relative to this speech chunk,
 // measured without whitespace. A rewritten or ambiguous block stays coarse.
 function alignSentence(text, sentence, block, relativeStart) {
   const span = compactSpan(text, sentence);
   if (!span || span.start < relativeStart || span.end > relativeStart + block.speech.length) return null;
-  if (!maps.has(block)) maps.set(block, literalMap(block.text, block.speech, block.from));
+  if (!maps.has(block)) {
+    const raw = block.maskedText ?? block.text;
+    maps.set(block, raw.length === block.text.length ? literalMap(raw, block.speech, block.from) : null);
+  }
   const map = maps.get(block);
   if (!map) return null;
   const range = map(span.start-relativeStart, span.end-relativeStart);
   if (!range) return null;
-  return { range, sentence, text, wordRange(word) {
+  const ranges = visibleParts(block,range);
+  if (!ranges.length) return null;
+  return { range, ranges, sentence, text, wordRange(word) {
     if (!word || word.start < sentence.start || word.end > sentence.end) return null;
     const part = compactSpan(text, word);
-    return part ? map(part.start-relativeStart, part.end-relativeStart) : null;
+    const found = part && map(part.start-relativeStart, part.end-relativeStart);
+    if (!found) return null;
+    return visibleParts(block,found).length === 1 ? found : null;
   } };
 }
 
-module.exports = { wantsWords, buildWordCues, wordIndex, boundaryTracker, alignSentence, compactSpan, speechOffsets };
+module.exports = { wantsWords, buildWordCues, wordIndex, boundaryTracker, alignSentence, compactSpan, speechOffsets, sectionOffset };

@@ -18,4 +18,17 @@ test('only selected parameters affect the cache; HTML stays HTML across normaliz
   const key = synthesisKey('sample',s);
   assert.deepEqual(key,synthesisKey('sample',{...s,byokProfiles:[{...active,secretName:'changed'},{id:'b'}]}));
   assert.equal(normalizeReadingPositions({'test.html':{kind:'html',anchor:'Sample text.'}})['test.html'].kind,'html');
+  for (const base of [
+    { speechEngine: 'openrouter-tts', openRouterModel: 'elevenlabs/eleven-v4', openRouterVoice: 'v', speed: 1 },
+    { speechEngine: 'openrouter', openRouterModel: 'elevenlabs/eleven-v4', openRouterVoice: 'v', speed: 1 },
+    { speechEngine: 'azure-speech', azureVoice: 'v', azureRegion: 'r', speed: 1 },
+    { speechEngine: 'azure', azureSpeechVoice: 'v', azureSpeechRegion: 'r', speed: 1 },
+    { speechEngine: 'mimo-tts', mimoVoice: 'v', speed: 1 },
+    s,
+  ]) {
+    assert.deepEqual(
+      synthesisKey('sample', { ...base, readingHighlight: 'segment', highlightDetail: 'segment' }),
+      synthesisKey('sample', { ...base, readingHighlight: 'dual', highlightDetail: 'word' }),
+    );
+  }
 });

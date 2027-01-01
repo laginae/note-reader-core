@@ -92,17 +92,29 @@ function maskMarkdownNonSpeech(input, options = {}) {
   return maskSource(String(input ?? ''), options);
 }
 
-function maskSource(text, { preserveCode = false }, onCode) {
+// Highlighters need the same boundaries as speech, including incomplete comments.
+function markdownStructure(input, options = {}) {
+  const text = String(input ?? '');
+  const info = { propsEnd: 0, comments: [] };
+  info.masked = maskSource(text, options, null, info);
+  return info;
+}
+
+function maskSource(text, { preserveCode = false }, onCode, info) {
   const token = /^ {0,3}(?:`{3,}|~{3,})|\\[^]|<!--|%%|`+|\$\$?/gm;
   const closeMath = mathCloser(text), closeInline = inlineCloser(text);
   const result = [];
   let cursor = 0, mathStart = -1, mathEnd = 0, comment = -1;
-  function hide(start, end) {
+  function hide(start, end, isComment = false) {
+    if (isComment && info) info.comments.push([start, end]);
     result.push(text.slice(cursor, start), blank(text.slice(start, end)));
     cursor = token.lastIndex = end;
   }
   const props = propertiesEnd(text);
-  if (props) hide(0, props);
+  if (props) {
+    if (info) info.propsEnd = props + (/^(?:\r\n?|\n)/.exec(text.slice(props))?.[0].length || 0);
+    hide(0, props);
+  }
   else if (text[0] === '\uFEFF') text = ' ' + text.slice(1);
   let match;
   while ((match = token.exec(text))) {
@@ -117,14 +129,14 @@ function maskSource(text, { preserveCode = false }, onCode) {
     if (value === '<!--') {
       const end = text.indexOf('-->', token.lastIndex);
       token.lastIndex = end < 0 ? text.length : end + 3;
-      if (comment < 0) hide(start, token.lastIndex);
+      if (comment < 0) hide(start, token.lastIndex, true);
       continue;
     }
     if (value === '%%') {
       if (comment >= 0) {
         // Math embedded in an outer comment cannot reopen the hidden text.
         if (start < mathEnd && comment < mathStart) continue;
-        hide(comment, token.lastIndex);
+        hide(comment, token.lastIndex, true);
         comment = -1;
       } else {
         if (start < mathEnd) {
@@ -160,7 +172,7 @@ function maskSource(text, { preserveCode = false }, onCode) {
       }
     }
   }
-  if (comment >= 0) hide(comment, text.length);
+  if (comment >= 0) hide(comment, text.length, true);
   return result.length ? result.join('') + text.slice(cursor) : text;
 }
 
@@ -236,4 +248,4 @@ function stripPresentationMarks(value) {
     });
 }
 
-module.exports = { maskMarkdownNonSpeech, maskMarkdownRange, cleanMarkdownPresentation, stripPresentationMarks, mathRanges };
+module.exports = { maskMarkdownNonSpeech, maskMarkdownRange, markdownStructure, cleanMarkdownPresentation, stripPresentationMarks, mathRanges };

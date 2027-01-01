@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1
+
+- Preserve reliable timing across word segmentation differences and silent lines.
+- Align Markdown selections without marking hidden comments and repair stale DOM ranges. See [release notes](RELEASE-0.10.1.md).
+
 ## 0.10.0
 
 - Validate speech timing, map source offsets, and group adjacent Han characters where supported.

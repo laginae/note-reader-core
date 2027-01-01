@@ -40,6 +40,26 @@ test('pacing changes only punctuation; repeated tokens are mapped by offset acro
   }
 });
 
+test('only a verified mask permits inline comments; hidden offsets never get word marks', () => {
+  const { markdownStructure } = require('../src/markdown-syntax');
+  const { sectionOffset } = require('../src/word-sync');
+  for (const comment of ['%% demo %%','<!-- demo -->']) {
+    const text = 'Go '+comment+' home.';
+    const {masked,comments} = markdownStructure(text);
+    assert.equal(comments.length,1);
+    assert.equal(masked.length,text.length);
+    const block = {text,maskedText:masked,from:12,speech:'Gohome.'};
+    const sync = alignSentence('Go home.',{start:0,end:8},block,0);
+    const home = 12 + text.indexOf('home.');
+    assert.deepEqual(sync.ranges,[{from:12,to:14},{from:home,to:home+5}]);
+    assert.deepEqual(sync.wordRange({start:3,end:7}),{from:home,to:home+4});
+    assert.equal(sync.wordRange({start:0,end:7}),null);
+  }
+  assert.equal(sectionOffset('Go. Go.','Go.Go.',0,'Go.'),0);
+  assert.equal(sectionOffset('Go. Go.','Go.Go.',4,'Go.'),3);
+  assert.equal(sectionOffset('Go. Stop.','Go.Go.',0,'Go.'),undefined);
+});
+
 test('mobile uses only native word events; missing lengths require a genuine token start', () => {
   const project = boundaryTracker('Go now.','Go now.',7);
   assert.equal(project({name:'sentence',charIndex:0,charLength:7}),null);
@@ -59,6 +79,53 @@ test('Han character events group natural words without inventing time offsets', 
   const project = boundaryTracker(text,text);
   assert.deepEqual(project({name:'word',charIndex:0,charLength:1}).word,
     project({name:'word',charIndex:1,charLength:1}).word);
+});
+
+test('Han segmentation disagreement never expands backwards or drops cues', () => {
+  const text = '研究生命。';
+  const sapi = [{ start: 0, length: 3, time: 0.1 }, { start: 3, length: 1, time: 0.5 }];
+  const cues = buildWordCues(text, text, sapi, 2);
+  assert.deepEqual(cues, [
+    { start: 0, end: 3, time: 0.1, until: 0.5 },
+    { start: 3, end: 4, time: 0.5, until: 2 },
+  ]);
+  assert.deepEqual(cues.map(c => text.slice(c.start, c.end)), ['研究生', '命']);
+
+  const project = boundaryTracker(text, text);
+  assert.deepEqual(project({ name: 'word', charIndex: 0, charLength: 3 }).word, { start: 0, end: 3 });
+  assert.deepEqual(project({ name: 'word', charIndex: 3, charLength: 1 }).word, { start: 3, end: 4 });
+
+  const splitCross = [
+    { start: 0, length: 1, time: 0.1 },
+    { start: 1, length: 2, time: 0.4 },
+    { start: 3, length: 1, time: 0.8 },
+  ];
+  const crossed = buildWordCues(text, text, splitCross, 2);
+  assert.deepEqual(crossed, [
+    { start: 0, end: 1, time: 0.1, until: 0.4 },
+    { start: 1, end: 3, time: 0.4, until: 0.8 },
+    { start: 3, end: 4, time: 0.8, until: 2 },
+  ]);
+});
+
+test('WebKit UINT32_MAX or overflow charLength falls back to token lookup at genuine starts', () => {
+  const text = 'Go now. 今天。';
+  const project = boundaryTracker(text, text, 5);
+  assert.deepEqual(project({ name: 'word', charIndex: 0, charLength: 4294967295 }), {
+    word: { start: 5, end: 7 },
+    sentence: { start: 5, end: 13 },
+  });
+  assert.equal(project({ name: 'word', charIndex: 1, charLength: 4294967295 }), null);
+  assert.deepEqual(project({ name: 'word', charIndex: 3, charLength: 99 }).word, { start: 8, end: 11 });
+  assert.equal(project({ name: 'word', charIndex: 4, charLength: 4294967295 }), null);
+  assert.deepEqual(project({ name: 'word', charIndex: 8, charLength: 4294967295 }), {
+    word: { start: 13, end: 15 },
+    sentence: { start: 13, end: 16 },
+  });
+  assert.equal(project({ name: 'word', charIndex: 9, charLength: 4294967295 }), null);
+  for (const badLength of [-1, 1.5, NaN, Infinity]) {
+    assert.equal(boundaryTracker('Go now.', 'Go now.')({ name: 'word', charIndex: 0, charLength: badLength }), null);
+  }
 });
 
 test('practice holds the old sentence during the gap then reuses word timings on the same audio', async () => {

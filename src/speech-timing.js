@@ -36,6 +36,10 @@ function readTimedEnvelope(bytes, granularity, decode) {
 }
 
 const lexical = /[\p{L}\p{N}\p{M}]/u;
+// Silent separator lines do not get a timestamp. Keep original source offsets.
+function spokenSentences(text) {
+  return sentenceRanges(text).filter(r => lexical.test(text.slice(r.start,r.end)));
+}
 let segmenter;
 function tokens(text) {
   if (typeof Intl !== 'undefined' && Intl.Segmenter) {
@@ -76,7 +80,7 @@ function timedSpeech(source, spoken, events, duration) {
       end=offsets[cursor];
     }
     if (start==null) continue;
-    if (e.start>=duration || e.end<=e.start) return null;
+    if (e.start>=duration) return null;
     while (units[index]?.end<=start) index++;
     const first=units[index];
     if (!first || first.start>start) return null;
@@ -96,10 +100,10 @@ function timedSpeech(source, spoken, events, duration) {
       cues.push({ start:first.start,end:final.end,time:e.start,until:Math.min(duration,e.end) });
     }
   }
-  if (!cues.length || lexical.test(spoken.slice(cursor))) return null;
+  if (!cues.length || lexical.test(spoken.slice(cursor)) || cues.some(c=>c.until<=c.time)) return null;
   const sentences=[];
   let at=0;
-  for (const r of sentenceRanges(source)) {
+  for (const r of spokenSentences(source)) {
     const first=cues[at];
     if (!first || first.start<r.start || first.start>=r.end) return null;
     if (sentences.length) sentences[sentences.length-1].until=first.time;
@@ -125,4 +129,4 @@ function numericCues(value) {
   }
   return out;
 }
-module.exports={routerGranularity, readTimedEnvelope, timedSpeech, numericCues};
+module.exports={routerGranularity, readTimedEnvelope, timedSpeech, numericCues, spokenSentences};
