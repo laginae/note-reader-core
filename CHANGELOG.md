@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0
+
+- Validate speech timing, map source offsets, and group adjacent Han characters where supported.
+- Provide optional Markdown and PDF marks that leave document text and selections intact.
+- Preserve the existing entry point. See [release notes](RELEASE-0.10.0.md) for the optional subpaths.
+
 ## 0.8.0
 
 - Share Markdown visibility and selection masking, including note properties, code blocks and comments.

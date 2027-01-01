@@ -8,7 +8,7 @@ English | [简体中文](README.zh-CN.md)
 
 By **CozyCat Contributors** · formerly **Note Reader Core**. The package name stays `@laginae/note-reader-core`.
 
-[0.8.0](RELEASE-0.8.0.md) aligns Markdown visibility with chapter navigation and improves PDF reading, spoken math and sleep timers.
+[0.10.0](RELEASE-0.10.0.md) improves timing and text mapping for Markdown and PDFs. [Changelog](CHANGELOG.md)
 
 [0.6.0](RELEASE-0.6.0.md) aligns sentence offsets for reading and practice. Use the optional `/pronunciation` export to fit expanded terms to speech limits without losing their source.
 
@@ -18,6 +18,7 @@ By **CozyCat Contributors** · formerly **Note Reader Core**. The package name s
 - [Optional shadowing](RELEASE-0.5.0.md): sentence units, timed gaps, repeat counts and selection replay guarded by the host's audio cache.
 - Opt-in academic reading: concise formulas, grouped citations, and configurable omission of complex formulas and long numeric tables.
 - Coordinate-aware PDF reading order, including mixed full-width and two-column layouts.
+- Experimental word highlighting uses verified timing and source offsets when available.
 - Bounded reading-position anchors and immutable playback/task state helpers.
 - No runtime dependencies, network requests, credentials, telemetry, filesystem access, or desktop executable calls.
 
@@ -26,7 +27,7 @@ By **CozyCat Contributors** · formerly **Note Reader Core**. The package name s
 Install the pinned Git release and bundle it into your application:
 
 ```sh
-npm install github:laginae/note-reader-core#0.8.0
+npm install github:laginae/note-reader-core#0.10.0
 ```
 
 ```js

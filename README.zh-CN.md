@@ -8,7 +8,7 @@
 
 作者：**CozyCat Contributors** · 原名 **Note Reader Core**，包名仍为 `@laginae/note-reader-core`。
 
-[0.8.0](RELEASE-0.8.0.md) 统一 Markdown 可见内容与目录定位，改进 PDF、公式和睡眠定时。
+[0.10.0](RELEASE-0.10.0.md) 改进 Markdown 和 PDF 的时间与原文位置映射。[更新日志](CHANGELOG.md)
 
 [0.6.0](RELEASE-0.6.0.md) 统一跟读与高亮的句子边界，修复跨段字符、跟读间隔和选区循环状态。新增独立的 `/pronunciation` 导出，按读音长度分段并保留原文。
 
@@ -27,6 +27,7 @@
 - 渐进式逻辑分块，并可将起读部分拆成保持完整句子的子音频，缩短首次播放等待。
 - 可选学术阅读：精简公式读法、合并文献编号、按设置跳过复杂公式和长数字表格。
 - 按坐标整理 PDF 阅读顺序，支持通栏与双栏混合页面。
+- 实验性逐词高亮仅在能核对时间和原文位置时生效。
 - 有长度限制的续读锚点，以及不可变的播放队列和任务状态辅助函数。
 - 无运行时依赖，不访问网络、密钥或文件系统，不包含遥测或桌面程序调用。
 
@@ -35,7 +36,7 @@
 安装固定 Git 版本，并将库打包到应用中：
 
 ```sh
-npm install github:laginae/note-reader-core#0.8.0
+npm install github:laginae/note-reader-core#0.10.0
 ```
 
 ```js
