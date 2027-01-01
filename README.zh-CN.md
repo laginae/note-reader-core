@@ -8,7 +8,7 @@
 
 作者：**CozyCat Contributors** · 原名 **Note Reader Core**，包名仍为 `@laginae/note-reader-core`。
 
-[0.10.1](RELEASE-0.10.1.md) 改进中文分词、重复句定位与高亮重绘。[更新日志](CHANGELOG.md)
+[0.10.2](RELEASE-0.10.2.md) 统一 Markdown 分块判断，避免无效偏移影响高亮。[更新日志](CHANGELOG.md)
 
 [0.6.0](RELEASE-0.6.0.md) 统一跟读与高亮的句子边界，修复跨段字符、跟读间隔和选区循环状态。新增独立的 `/pronunciation` 导出，按读音长度分段并保留原文。
 
@@ -36,7 +36,7 @@
 安装固定 Git 版本，并将库打包到应用中：
 
 ```sh
-npm install github:laginae/note-reader-core#0.10.1
+npm install github:laginae/note-reader-core#0.10.2
 ```
 
 ```js

@@ -4,6 +4,19 @@ const assert = require('node:assert/strict');
 const { maskMarkdownNonSpeech, maskMarkdownRange, cleanMarkdownPresentation } = require('../src/markdown-syntax');
 const { sanitizeTextForSpeech, sanitizeAcademicTextForSpeech: clean } = require('..');
 
+test('highlight blocks distinguish inline runs, real fences, and horizontal rules', () => {
+  const { markdownFence, propertiesEnd } = require('../src/markdown-syntax');
+  assert.equal(markdownFence('```sample```'), '');
+  assert.equal(markdownFence('    ```js'), '');
+  const opened = markdownFence('  ````js\r\n');
+  assert.equal(opened, '````');
+  for (const line of ['```', '````text', '~~~~', 'normal']) assert.equal(markdownFence(line, opened), opened);
+  assert.equal(markdownFence(' ````` \r\n', opened), '');
+  assert.equal(markdownFence('~~~lang'), '~~~');
+  assert.equal(propertiesEnd('---\n\nHello.\n\nWorld.'), 0);
+  assert.equal(propertiesEnd('---\nkey: value\n...\nHello.'), 18);
+});
+
 test('hidden Markdown stays hidden for documents, excerpts and raw syntax reading', () => {
   const input = '\uFEFF--- \r\nfield: OMIT\r\n...\r\nVisible %% OMIT %% and <!-- OMIT --> words.\r\n~~~js\r\nOMIT\r\n~~~\r\nlast';
   const masked = maskMarkdownNonSpeech(input);

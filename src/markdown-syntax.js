@@ -64,6 +64,19 @@ function inlineCloser(text) {
   };
 }
 
+function opensFence(mark, text, after) {
+  return mark[0] === '~' || !/^[^\r\n`]*`/.test(text.slice(after));
+}
+
+// A backtick in the info string makes this an inline run, not a fence.
+function markdownFence(line, active = '') {
+  const match = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+  if (!match) return active;
+  const mark = match[1], after = match[0].length;
+  if (!active) return opensFence(mark, line, after) ? mark : '';
+  return mark[0] === active[0] && mark.length >= active.length && !line.slice(after).trim() ? '' : active;
+}
+
 function propertiesEnd(text) {
   const start = /^\uFEFF?---[ \t]*(?:\r\n?|\n)/.exec(text);
   if (!start) return 0;
@@ -155,7 +168,7 @@ function maskSource(text, { preserveCode = false }, onCode, info) {
     }
     const mark = value.trim();
     const lineStart = start === 0 || /[\r\n]/.test(text[start - 1]);
-    if (mark.length >= 3 && lineStart && (mark[0] === '~' || !/^[^\r\n`]*`/.test(text.slice(token.lastIndex)))) {
+    if (mark.length >= 3 && lineStart && opensFence(mark, text, token.lastIndex)) {
       const close = mark[0] === '~' ? /^ {0,3}(~{3,})[ \t]*$/gm : /^ {0,3}(`{3,})[ \t]*$/gm;
       close.lastIndex = token.lastIndex;
       let end;
@@ -248,4 +261,4 @@ function stripPresentationMarks(value) {
     });
 }
 
-module.exports = { maskMarkdownNonSpeech, maskMarkdownRange, markdownStructure, cleanMarkdownPresentation, stripPresentationMarks, mathRanges };
+module.exports = { maskMarkdownNonSpeech, maskMarkdownRange, markdownStructure, markdownFence, propertiesEnd, cleanMarkdownPresentation, stripPresentationMarks, mathRanges };

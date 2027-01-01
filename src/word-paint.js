@@ -34,9 +34,9 @@ class WordPaint {
     if (!layer) {
       layer = new win.Highlight();
       layer.priority = kind === 'word' ? 2 : 1;
+      layer.add(range);
       registry.set(name, layer);
-    }
-    layer.add(range);
+    } else layer.add(range);
     return {range, from, to, remove() {
       layer.delete(range);
       if (!layer.size && registry.get(name) === layer) registry.delete(name);
@@ -59,7 +59,7 @@ class WordPaint {
     if (!needle || content.length > 65536 || needle.length > 8192) return false;
     const haystack = content.replace(/\s/g,'');
     const at = knownStart ?? haystack.indexOf(needle);
-    if (at < 0 || !haystack.startsWith(needle, at) ||
+    if (!Number.isInteger(at) || at < 0 || !haystack.startsWith(needle, at) ||
         (knownStart == null && haystack.indexOf(needle, at+1) >= 0)) return false;
     const walker = root.ownerDocument.createTreeWalker(root, 4);
     const points = [], nodes = [];

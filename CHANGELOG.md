@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.2
+
+- Share Markdown fence and property boundaries between readers. Reject invalid highlight offsets and avoid registering empty layers. See [release notes](RELEASE-0.10.2.md).
+
 ## 0.10.1
 
 - Preserve reliable timing across word segmentation differences and silent lines.

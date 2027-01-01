@@ -8,7 +8,7 @@ English | [简体中文](README.zh-CN.md)
 
 By **CozyCat Contributors** · formerly **Note Reader Core**. The package name stays `@laginae/note-reader-core`.
 
-[0.10.1](RELEASE-0.10.1.md) improves Chinese word boundaries, repeated-text mapping and highlight redraws. [Changelog](CHANGELOG.md)
+[0.10.2](RELEASE-0.10.2.md) keeps Markdown block boundaries consistent and rejects invalid highlight offsets. [Changelog](CHANGELOG.md)
 
 [0.6.0](RELEASE-0.6.0.md) aligns sentence offsets for reading and practice. Use the optional `/pronunciation` export to fit expanded terms to speech limits without losing their source.
 
@@ -27,7 +27,7 @@ By **CozyCat Contributors** · formerly **Note Reader Core**. The package name s
 Install the pinned Git release and bundle it into your application:
 
 ```sh
-npm install github:laginae/note-reader-core#0.10.1
+npm install github:laginae/note-reader-core#0.10.2
 ```
 
 ```js

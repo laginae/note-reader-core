@@ -1,7 +1,7 @@
 {
   "name": "@laginae/note-reader-core",
   "author": "CozyCat Contributors",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "CozyCat Reading Core: platform-neutral reading algorithms for CozyCat Read Aloud.",
   "license": "MIT",
   "main": "index.js",

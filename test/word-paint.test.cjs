@@ -63,6 +63,16 @@ function createEnv() {
   return { win, doc, makeText, makeRoot };
 }
 
+test('invalid offsets and failed range insertion cannot publish empty layers', () => {
+  const { win, makeRoot } = createEnv();
+  const paint = new WordPaint(), text = 'Hello', root = makeRoot([text + '!']);
+  const bind = at => paint.bind(root, text, { start: 0, end: 5 }, 'sentence', at);
+  for (const at of [0.5, '0', NaN, -1]) assert.equal(bind(at), false);
+  win.Highlight = class extends Set { add() { throw new Error('Unavailable'); } };
+  assert.equal(bind(0), false);
+  assert.equal(win.CSS.highlights.size, 0);
+});
+
 test('WordPaint clears instead of adding cross-document ranges after moving to a popout window', () => {
   const env1 = createEnv();
   const env2 = createEnv();
